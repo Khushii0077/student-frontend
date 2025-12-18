@@ -19,33 +19,73 @@ const form = ref({
    skills: []
 })
 
+const genders = ref([])
+const courses = ref([])
+const skills = ref([])
 
-const genders = [
-  { id: 1, name: 'Male' },
-  { id: 2, name: 'Female' }
-]
 
-const courses = [
-  { id: 1, name: 'MCA' },
-  { id: 2, name: 'MCom' },
-  { id: 3, name: 'BSc' },
-  { id: 4, name: 'BCA' },
-  { id: 5, name: 'BCom' }
-]
+const loadDropdowns = async () => {
+  try {
+    const [gendersRes, coursesRes, skillsRes] = await Promise.all([
+      api.get('/genders'),
+      api.get('/courses'),
+      api.get('/skills')
+    ])
 
-const skillOptions = [
-  'HTML',
-  'CSS',
-  'JavaScript',
-  'Vue',
-  'Laravel',
-  'MySQL'
-]
+    genders.value = gendersRes.data
+    courses.value = coursesRes.data
+    skills.value = skillsRes.data
+  } catch (error) {
+    console.error('Dropdown load failed', error)
+  }
+}
+
+
+
+
+
+// const genders = [
+//   { id: 1, name: 'Male' },
+//   { id: 2, name: 'Female' }
+// ]
+
+// const courses = [
+//   { id: 1, name: 'MCA' },
+//   { id: 2, name: 'MCom' },
+//   { id: 3, name: 'BSc' },
+//   { id: 4, name: 'BCA' },
+//   { id: 5, name: 'BCom' }
+// ]
+
+// const skillOptions = [
+//   'HTML',
+//   'CSS',
+//   'JavaScript',
+//   'Vue',
+//   'Laravel',
+//   'MySQL'
+// ]
 
 /* 
    LOAD DATA FOR EDIT
  */
+// onMounted(async () => {
+//   if (id) {
+//     const res = await api.get(`/students/${id}`)
+//     form.value = {
+//       name: res.data.name,
+//       age: res.data.age,
+//       email: res.data.email,
+//       gender_id: res.data.gender_id,
+//       course_id: res.data.course_id,
+//        skills: res.data.skills ?? []
+//     }
+//   }
+// })
+
 onMounted(async () => {
+  await loadDropdowns()
+
   if (id) {
     const res = await api.get(`/students/${id}`)
     form.value = {
@@ -54,10 +94,15 @@ onMounted(async () => {
       email: res.data.email,
       gender_id: res.data.gender_id,
       course_id: res.data.course_id,
-       skills: res.data.skills ?? []
+      skills: res.data.skills ?? []
     }
   }
 })
+
+
+
+
+
 
 /* 
    SAVE / UPDATE
@@ -119,7 +164,7 @@ const submitForm = async () => {
         <!-- GENDER -->
         <div class="mb-3">
           <label class="form-label">Gender</label>
-          <select v-model="form.gender_id" class="form-control">
+          <!-- <select v-model="form.gender_id" class="form-control">
             <option value="">Select Gender</option>
             <option
               v-for="g in genders"
@@ -128,14 +173,26 @@ const submitForm = async () => {
             >
               {{ g.name }}
             </option>
-          </select>
+          </select> -->
+
+          <select v-model="form.gender_id" class="form-control">
+  <option value="">Select Gender</option>
+  <option
+    v-for="g in genders"
+    :key="g.id"
+    :value="g.id"
+  >
+    {{ g.name }}
+  </option>
+</select>
+
           <small class="text-danger">{{ errors.gender_id?.[0] }}</small>
         </div>
 
         <!-- COURSE -->
         <div class="mb-3">
           <label class="form-label">Course</label>
-          <select v-model="form.course_id" class="form-control">
+          <!-- <select v-model="form.course_id" class="form-control">
             <option value="">Select Course</option>
             <option
               v-for="c in courses"
@@ -144,7 +201,19 @@ const submitForm = async () => {
             >
               {{ c.name }}
             </option>
-          </select>
+          </select> -->
+
+         <select v-model="form.course_id" class="form-control">
+  <option value="">Select Course</option>
+  <option
+    v-for="c in courses"
+    :key="c.id"
+    :value="c.id"
+  >
+    {{ c.course_name }}
+  </option>
+</select>
+ 
           <small class="text-danger">{{ errors.course_id?.[0] }}</small>
         </div>
 
@@ -153,7 +222,7 @@ const submitForm = async () => {
 <div class="mb-3">
   <label class="form-label">Skills</label>
 
-  <div class="d-flex flex-wrap gap-3">
+  <!-- <div class="d-flex flex-wrap gap-3">
     <div
       v-for="skill in skillOptions"
       :key="skill"
@@ -170,7 +239,30 @@ const submitForm = async () => {
         {{ skill }}
       </label>
     </div>
+  </div> -->
+
+  <div class="d-flex flex-wrap gap-3">
+  <div
+    v-for="skill in skills"
+    :key="skill.id"
+    class="form-check"
+  >
+    <input
+      class="form-check-input"
+      type="checkbox"
+      :value="skill.name"
+      v-model="form.skills"
+      :id="'skill-' + skill.id"
+    />
+    <label
+      class="form-check-label"
+      :for="'skill-' + skill.id"
+    >
+      {{ skill.name }}
+    </label>
   </div>
+</div>
+
 
   <small class="text-danger">{{ errors.skills?.[0] }}</small>
 </div>

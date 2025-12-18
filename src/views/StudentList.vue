@@ -103,58 +103,64 @@ const prevPage = () => {
         </tr>
       </thead>
 
-      <tbody>
-        <tr v-for="s in students" :key="s.id">
-          <td>{{ s.name }}</td>
-          <td>{{ s.age }}</td>
-          <td>{{ s.email }}</td>
+     <tbody>
+  <!-- LOADING -->
+  <tr v-if="loading">
+    <td colspan="7" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+    </td>
+  </tr>
 
-          <!-- GENDER -->
-          <td>
-            {{ s.gender?.is_male === 1 ? 'Male' : 'Female' }}
-          </td>
+  <!-- DATA -->
+  <tr v-else v-for="s in students" :key="s.id">
+    <td>{{ s.name }}</td>
+    <td>{{ s.age }}</td>
+    <td>{{ s.email }}</td>
 
-          <!-- COURSE -->
-          <td>
-            {{ s.course?.course_name }}
-          </td>
+    <!-- GENDER -->
+    <td>
+      {{ s.gender?.is_male === 1 ? 'Male' : 'Female' }}
+    </td>
 
-          <!-- SKILLS -->
-          <td>
-            <template v-if="s.skills && s.skills.length">
-              {{ s.skills.join(', ') }}
-            </template>
-            <span v-else class="text-muted">No skills</span>
-          </td>
+    <!-- COURSE -->
+    <td>
+      {{ s.course?.course_name }}
+    </td>
 
-          <!-- ACTION -->
-          <td>
-            <button
-              class="btn btn-sm btn-warning me-2"
-              @click="router.push(`/edit/${s.id}`)"
-            >
-              Edit
-            </button>
+    <!-- SKILLS -->
+    <td>
+      <template v-if="s.skills && s.skills.length">
+        {{ s.skills.join(', ') }}
+      </template>
+      <span v-else class="text-muted">No skills</span>
+    </td>
 
-            <button
-              class="btn btn-sm btn-danger"
-              @click="deleteStudent(s.id)"
-            >
-              Delete
-            </button>
-          </td>
-        </tr>
+    <!-- ACTION -->
+    <td>
+      <button
+        class="btn btn-sm btn-warning me-2"
+        @click="router.push(`/edit/${s.id}`)"
+      >
+        Edit
+      </button>
 
-        <!-- NO DATA -->
-        <tr v-if="!students.length && !loading">
-          <td colspan="7" class="text-center">No students found</td>
-        </tr>
+      <button
+        class="btn btn-sm btn-danger"
+        @click="deleteStudent(s.id)"
+      >
+        Delete
+      </button>
+    </td>
+  </tr>
 
-        <!-- LOADING -->
-        <!-- <tr v-if="loading">
-          <td colspan="7" class="text-center">Loading...</td>
-        </tr> -->
-      </tbody>
+  <!-- NO DATA -->
+  <tr v-if="!loading && !students.length">
+    <td colspan="7" class="text-center text-muted">
+      No students found
+    </td>
+  </tr>
+</tbody>
+
     </table>
 
     <!-- PAGINATION -->
